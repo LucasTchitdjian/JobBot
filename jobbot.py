@@ -242,7 +242,7 @@ body{background:#efece6;font-family:'Public Sans',system-ui,sans-serif;color:var
   padding:40px 20px;display:flex;justify-content:center;min-height:100vh}
 button,input,select{font-family:inherit}
 @keyframes jb-spin{to{transform:rotate(360deg)}}
-.wrap{width:680px;background:#fff;border-radius:10px;overflow:hidden;height:fit-content;
+.wrap{width:100%;max-width:1150px;background:#fff;border-radius:10px;overflow:hidden;height:fit-content;
   box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px -12px rgba(0,0,0,.14)}
 /* ── Header ── */
 .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
@@ -266,7 +266,7 @@ button,input,select{font-family:inherit}
 .banner.warn{background:var(--int-bg);border:1px solid #f3ddb5;color:#b45309}
 /* ── Config ── */
 .cfg{margin:14px 20px 0;padding:16px;background:#fafafa;border:1px solid var(--line);
-  border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+  border-radius:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px}
 .full{grid-column:1/-1}
 .lbl{font-size:11px;font-weight:600;line-height:1;text-transform:uppercase;letter-spacing:.06em;
   color:var(--t4);margin-bottom:7px}
