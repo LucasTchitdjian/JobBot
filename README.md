@@ -75,6 +75,10 @@ requirements.txt   # Dépendances Python
 docs/              # Capture d'écran du README
 ```
 
+## Crédits
+
+Basé sur [JobBot](https://github.com/czM000/JobBot) de czM000, repris et retravaillé (refonte du dashboard, corrections du scraping, nettoyage).
+
 ## Licence
 
 [MIT](LICENSE)
