@@ -1,7 +1,7 @@
 """
 JobBot - Veille emploi et alternance
 
-Installation: pip install python-jobspy pandas requests flask
+Installation: pip install python-jobspy flask
 Lancement:    python jobbot.py
 Dashboard:    http://localhost:5000
 """
@@ -9,10 +9,10 @@ Dashboard:    http://localhost:5000
 import argparse
 import sqlite3
 import time
+from collections import Counter
 from datetime import datetime
 
 import pandas as pd
-import requests
 from flask import Flask, jsonify, render_template_string, request
 from jobspy import scrape_jobs
 
@@ -34,31 +34,7 @@ CONFIG = {
 
     "hours_old": 720,
 
-    # Inscription : https://api.apprentissage.beta.gouv.fr/compte/profil
-    "lba_api_key": "",
-
     "db_path": "jobbot.db",
-}
-
-_CITIES = {
-    "paris": (48.8566, 2.3522), "lyon": (45.7640, 4.8357),
-    "marseille": (43.2965, 5.3698), "bordeaux": (44.8378, -0.5792),
-    "lille": (50.6292, 3.0573), "toulouse": (43.6047, 1.4442),
-    "nantes": (47.2184, -1.5536), "strasbourg": (48.5734, 7.7521),
-    "montpellier": (43.6110, 3.8767), "rennes": (48.1147, -1.6794),
-    "nice": (43.7102, 7.2620), "grenoble": (45.1885, 5.7245),
-}
-
-_ROME = {
-    "cyber": "M1802", "cybersécurité": "M1802", "sécurité": "M1802",
-    "soc": "M1802", "pentest": "M1802", "secops": "M1802,M1801",
-    "cloud": "M1801,M1810", "devsecops": "M1802,M1810",
-    "réseau": "M1801", "devops": "M1810",
-    "développeur": "M1805,M1810", "web": "M1805,M1810",
-    "react": "M1805,M1810", "javascript": "M1805,M1810",
-    "python": "M1805,M1810", "data": "M1805,M1803",
-    "marketing": "M1703,M1705", "commercial": "D1402,D1407",
-    "rh": "M1501,M1502",
 }
 
 _CONTRACT_MAP = {
@@ -73,31 +49,6 @@ def contract_to_jobspy(contract_type: str) -> str | None:
     if not contract_type:
         return None
     return _CONTRACT_MAP.get(contract_type.lower())
-
-def geocode(location: str) -> tuple:
-    key = location.lower().split(",")[0].strip()
-    if key in _CITIES:
-        return _CITIES[key]
-    try:
-        r = requests.get(
-            "https://nominatim.openstreetmap.org/search",
-            params={"q": location, "format": "json", "limit": 1},
-            headers={"User-Agent": "JobBot/1.0"},
-            timeout=8,
-        )
-        d = r.json()
-        if d:
-            return float(d[0]["lat"]), float(d[0]["lon"])
-    except Exception:
-        pass
-    return 48.8566, 2.3522
-
-def get_romes(keyword: str) -> str:
-    kw = keyword.lower()
-    for k, v in _ROME.items():
-        if k in kw:
-            return v
-    return "M1805,M1810"
 
 def init_db():
     conn = sqlite3.connect(CONFIG["db_path"])
@@ -168,26 +119,26 @@ def get_stats():
 SITE_LABELS = {
     "indeed": "Indeed", "linkedin": "LinkedIn",
     "glassdoor": "Glassdoor", "google": "Google Jobs",
-    "zip_recruiter": "ZipRecruiter", "hellowork": "HelloWork",
+    "zip_recruiter": "ZipRecruiter",
 }
 
-def scrape_with_jobspy(keyword: str) -> list:
-    job_type = contract_to_jobspy(CONFIG.get("contract_type"))
+def scrape_with_jobspy(keyword: str, cfg: dict) -> list:
+    job_type = contract_to_jobspy(cfg.get("contract_type"))
 
     search_term = keyword
-    if CONFIG.get("contract_type") and CONFIG["contract_type"].lower() in ("alternance", "stage"):
+    if cfg.get("contract_type") and cfg["contract_type"].lower() in ("alternance", "stage"):
         if "alternance" not in keyword.lower() and "stage" not in keyword.lower():
-            search_term = f"{CONFIG['contract_type']} {keyword}"
+            search_term = f"{cfg['contract_type']} {keyword}"
 
     try:
-        distance_miles = round(CONFIG.get("distance_km", 25) / 1.60934)
+        distance_miles = round(cfg.get("distance_km", 25) / 1.60934)
         kwargs = dict(
-            site_name=CONFIG["jobspy_sites"],
+            site_name=cfg["jobspy_sites"],
             search_term=search_term,
-            location=CONFIG["location"],
+            location=cfg["location"],
             distance=distance_miles,
-            results_wanted=CONFIG["results_per_keyword"],
-            hours_old=CONFIG["hours_old"],
+            results_wanted=cfg["results_per_keyword"],
+            hours_old=cfg["hours_old"],
             country_indeed="France",
             linkedin_fetch_description=False,
             verbose=0,
@@ -227,7 +178,7 @@ def scrape_with_jobspy(keyword: str) -> list:
 
         title   = str(row.get("title") or "")
         company = str(row.get("company") or "")
-        loc     = str(row.get("location") or CONFIG["location"])
+        loc     = str(row.get("location") or cfg["location"])
 
         if not title or not url:
             continue
@@ -242,98 +193,8 @@ def scrape_with_jobspy(keyword: str) -> list:
             "site":          site_label,
             "posted":        posted,
             "keyword":       keyword,
-            "contract_type": CONFIG.get("contract_type") or "",
+            "contract_type": cfg.get("contract_type") or "",
         })
-
-    return jobs
-
-def _parse_lba_item(item: dict, keyword: str, default_location: str, label: str) -> dict | None:
-    offer     = item.get("offer")
-    workplace = item.get("workplace")
-    if offer and workplace:
-        loc_data = workplace.get("location", {}) or {}
-        address  = loc_data.get("address", {}) or {}
-        apply_   = item.get("apply", {}) or {}
-        pub      = item.get("publication", {}) or {}
-        return {
-            "title":         offer.get("title") or f"Alternance {keyword}",
-            "company":       workplace.get("brand") or workplace.get("name") or "",
-            "location":      address.get("city") or default_location,
-            "salary":        "",
-            "description":   (offer.get("description") or "")[:300],
-            "url":           apply_.get("url") or "",
-            "site":          label,
-            "posted":        (pub.get("creation") or "")[:10],
-            "keyword":       keyword,
-            "contract_type": "alternance",
-        }
-
-    j       = item.get("job", {}) or {}
-    company = item.get("company", {}) or {}
-    place   = item.get("place", {}) or {}
-    sal     = j.get("salary") or {}
-    return {
-        "title":       j.get("title") or f"Alternance {keyword}",
-        "company":     company.get("name") or "",
-        "location":    place.get("city") or default_location,
-        "salary":      sal.get("label", "") if isinstance(sal, dict) else "",
-        "description": (j.get("description") or "")[:300],
-        "url":         (item.get("apply", {}) or {}).get("url") or item.get("url") or "",
-        "site":        label,
-        "posted":      (j.get("creationDate") or "")[:10],
-        "keyword":     keyword,
-    }
-
-def scrape_lba(keyword: str) -> list:
-    if not CONFIG["lba_api_key"]:
-        return []
-
-    lat, lon = geocode(CONFIG["location"])
-    romes    = get_romes(keyword)
-    headers  = {
-        "Accept": "application/json",
-        "Authorization": f"Bearer {CONFIG['lba_api_key']}",
-    }
-
-    endpoints = [
-        ("https://api.apprentissage.beta.gouv.fr/api/v1/jobs/search",
-         {"romes": romes, "longitude": lon, "latitude": lat, "radius": 30, "caller": "alternancebot"}),
-        ("https://labonnealternance.apprentissage.beta.gouv.fr/api/V1/jobs",
-         {"romes": romes, "longitude": lon, "latitude": lat, "radius": 30, "caller": "alternancebot"}),
-    ]
-
-    data = None
-    for url, params in endpoints:
-        try:
-            r = requests.get(url, params=params, headers=headers, timeout=15)
-            if r.status_code == 200:
-                data = r.json()
-                break
-            elif r.status_code in (401, 403):
-                print(f"  [lba] error {r.status_code} - invalid or expired key")
-                return []
-        except Exception as e:
-            print(f"  [lba] error: {e}")
-
-    if not data:
-        return []
-
-    jobs = []
-
-    for item in data.get("jobs", []):
-        p = _parse_lba_item(item, keyword, CONFIG["location"], "La Bonne Alternance")
-        if p and p.get("url"):
-            jobs.append(p)
-
-    if not jobs:
-        for section, label in [
-            ("matchaJobs",   "La Bonne Alternance"),
-            ("peJobs",       "France Travail (LBA)"),
-        ]:
-            for item in (data.get(section) or {}).get("results", []):
-                p = _parse_lba_item(item, keyword, CONFIG["location"], label)
-                if p and p.get("url"):
-                    jobs.append(p)
 
     return jobs
 
@@ -342,47 +203,21 @@ def run_scraper(params: dict = None) -> int:
     total_new = 0
 
     cfg = {**CONFIG, **(params or {})}
-    lba_configured = bool(cfg.get("lba_api_key") or CONFIG["lba_api_key"])
 
     print(f"\nScraping - {datetime.now().strftime('%d/%m/%Y %H:%M')}")
     print(f"  Sites    : {', '.join(cfg['jobspy_sites'])}")
     print(f"  Keywords : {', '.join(cfg['keywords'])}")
     print(f"  Location : {cfg['location']}\n")
 
-    _prev = {k: CONFIG[k] for k in ("jobspy_sites","location","results_per_keyword","distance_km","hours_old","contract_type") if k in CONFIG}
-    CONFIG.update({
-        "jobspy_sites":         cfg["jobspy_sites"],
-        "location":             cfg["location"],
-        "results_per_keyword":  cfg.get("results_per_keyword", CONFIG["results_per_keyword"]),
-        "distance_km":          cfg.get("distance_km", CONFIG.get("distance_km", 25)),
-        "hours_old":            cfg.get("hours_old", CONFIG["hours_old"]),
-        "contract_type":        cfg.get("contract_type", CONFIG.get("contract_type")),
-    })
-
-    try:
-        for keyword in cfg["keywords"]:
-            # ── JobSpy ────────────────────────────────────────────────────────
-            print(f"  [jobspy] '{keyword}'...", end=" ", flush=True)
-            found = scrape_with_jobspy(keyword)
-            new   = sum(1 for j in found if insert_job(j))
-            total_new += new
-            by_site = {}
-            for j in found:
-                by_site[j["site"]] = by_site.get(j["site"], 0) + 1
-            detail = " | ".join(f"{s}: {n}" for s, n in by_site.items())
-            print(f"{len(found)} found ({detail}), {new} new")
-
-            # ── LBA ───────────────────────────────────────────────────────────
-            if lba_configured and "lba" in cfg["jobspy_sites"]:
-                print(f"  [lba]    '{keyword}'...", end=" ", flush=True)
-                found_lba = scrape_lba(keyword)
-                new_lba   = sum(1 for j in found_lba if insert_job(j))
-                total_new += new_lba
-                print(f"{len(found_lba)} found, {new_lba} new")
-
-            time.sleep(2)
-    finally:
-        CONFIG.update(_prev)  # Restaurer CONFIG
+    for keyword in cfg["keywords"]:
+        print(f"  [jobspy] '{keyword}'...", end=" ", flush=True)
+        found = scrape_with_jobspy(keyword, cfg)
+        new   = sum(1 for j in found if insert_job(j))
+        total_new += new
+        by_site = Counter(j["site"] for j in found)
+        detail = " | ".join(f"{s}: {n}" for s, n in by_site.items())
+        print(f"{len(found)} found ({detail}), {new} new")
+        time.sleep(2)
 
     print(f"\nDone - {total_new} new listing(s) added\n")
     return total_new
@@ -478,7 +313,6 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .b{font-size:11px;font-weight:500;padding:3px 8px;border-radius:99px;}
 .b-indeed{background:#fef9c3;color:#a16207;}.b-linkedin{background:#dbeafe;color:#1d4ed8;}
 .b-google{background:#fce7f3;color:#be185d;}.b-glassdoor{background:#d1fae5;color:#065f46;}
-.b-lba{background:#dcfce7;color:#15803d;}.b-ft{background:#d1fae5;color:#065f46;}
 .b-loc{background:var(--gray-lt);color:#374151;}.b-sal{background:#fef3c7;color:#b45309;}
 .b-date{background:var(--gray-lt);color:var(--muted);}.b-kw{background:var(--blue-lt);color:var(--blue);}.b-ct{background:#f0fdf4;color:#15803d;font-weight:600;}
 .b-new{background:var(--blue-lt);color:var(--blue);}.b-int{background:var(--violet-lt);color:var(--violet);}
@@ -544,12 +378,6 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
           <label class="site-label" for="cb-google">Google Jobs</label>
           <input type="checkbox" class="site-cb" id="cb-glassdoor" value="glassdoor">
           <label class="site-label" for="cb-glassdoor">Glassdoor</label>
-          <input type="checkbox" class="site-cb" id="cb-glassdoor" value="glassdoor">
-          <label class="site-label" for="cb-glassdoor">Glassdoor</label>
-          <input type="checkbox" class="site-cb" id="cb-hellowork" value="hellowork">
-          <label class="site-label" for="cb-hellowork">HelloWork</label>
-          <input type="checkbox" class="site-cb" id="cb-lba" value="lba">
-          <label class="site-label" for="cb-lba">🇫🇷 LBA</label>
         </div>
       </div>
 
@@ -635,8 +463,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 // ── État ────────────────────────────────────────────────────────────────────
 const SL={new:'Nouvelle',interested:'Intéressé·e',applied:'Postulé·e',rejected:'Ignoré'};
 const SB={new:'b-new',interested:'b-int',applied:'b-app',rejected:'b-rej'};
-const SC={'Indeed':'b-indeed','LinkedIn':'b-linkedin','Google Jobs':'b-google',
-  'Glassdoor':'b-glassdoor','HelloWork':'b-hw','La Bonne Alternance':'b-lba','France Travail (LBA)':'b-ft'};
+const SC={'Indeed':'b-indeed','LinkedIn':'b-linkedin','Google Jobs':'b-google','Glassdoor':'b-glassdoor'};
 let filter='all', allJobs=[], cfgOpen=true;
 let keywords=[];
 
@@ -652,12 +479,7 @@ async function init(){
     renderTags();
     // Sites
     document.querySelectorAll('.site-cb').forEach(cb=>{
-      cb.checked=cfg.jobspy_sites.includes(cb.value)||
-        (cb.value==='lba'&&cfg.lba_available&&cfg.jobspy_sites.includes('lba'));
-      if(cb.value==='lba'&&!cfg.lba_available){
-        cb.parentElement.querySelector('label').title='Clé API LBA non configurée';
-        cb.disabled=true;
-      }
+      cb.checked=cfg.jobspy_sites.includes(cb.value);
     });
     // Location
     document.getElementById('cfg-location').value=cfg.location||'Paris, France';
@@ -715,7 +537,7 @@ function getSearchParams(){
   const sites=[...document.querySelectorAll('.site-cb:checked')].map(cb=>cb.value);
   return{
     keywords:            keywords,
-    jobspy_sites:        sites.filter(s=>!['lba','hellowork'].includes(s)),
+    jobspy_sites:        sites,
     location:            document.getElementById('cfg-location').value||'Paris, France',
     results_per_keyword: parseInt(document.getElementById('cfg-results').value)||25,
     distance_km:         parseInt(document.getElementById('cfg-distance').value)||25,
@@ -961,7 +783,6 @@ def api_config():
         "distance_km":         CONFIG.get("distance_km", 25),
         "hours_old":           CONFIG["hours_old"],
         "contract_type":       CONFIG.get("contract_type") or "",
-        "lba_available":       bool(CONFIG["lba_api_key"]),
     })
 
 
