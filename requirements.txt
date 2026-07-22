@@ -1,5 +1,9 @@
 python-jobspy
-pandas
+pandas>=2.1.0,<3.0.0
+numpy>=2.0
+markdownify>=1.0
+regex
+tls-client
 requests
 flask
 beautifulsoup4
