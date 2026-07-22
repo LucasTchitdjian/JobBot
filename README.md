@@ -6,7 +6,7 @@ Scrape plusieurs job boards en parallèle, déduplique les offres, et te laisse 
 
 ## Fonctionnalités
 
-- **Multi-sources** — Indeed, LinkedIn, Google Jobs, Glassdoor via [JobSpy](https://github.com/speedyapply/JobSpy), et l'API gouvernementale [La Bonne Alternance](https://labonnealternance.apprentissage.beta.gouv.fr/) pour les offres d'alternance françaises
+- **Multi-sources** — Indeed, LinkedIn, Google Jobs, Glassdoor via [JobSpy](https://github.com/speedyapply/JobSpy)
 - **Tous types de contrats** — CDI, CDD, alternance, stage, freelance — filtrable depuis le dashboard
 - **Dashboard web** — Interface locale sur `http://localhost:5000`, aucune dépendance externe
 - **100% configurable depuis l'interface** — Mots-clés, sites, localisation, type de contrat, ancienneté : tout se règle sans toucher au code
@@ -21,16 +21,7 @@ Scrape plusieurs job boards en parallèle, déduplique les offres, et te laisse 
 pip install -r requirements.txt
 ```
 
-### Python 3.14
-
-JobSpy épingle `numpy==1.26.3`, une version sans wheel précompilé pour Python 3.14 (échec de compilation sous Windows). Si `pip install -r requirements.txt` échoue avec une erreur numpy/meson :
-
-```bash
-pip install python-jobspy --no-deps
-pip install -r requirements.txt
-```
-
-`requirements.txt` installe alors des versions compatibles (numpy 2.x, pandas < 3.0) sans repasser par les contraintes strictes de JobSpy.
+> **Note** : ne pas pinner `numpy` dans requirements.txt — JobSpy épingle `numpy==1.26.3`, et un pin incompatible fait résoudre pip vers une version antique de python-jobspy (1.1.13) qui casse le scraping (`hours_old` inconnu).
 
 ## Lancement
 
@@ -57,18 +48,11 @@ Ouvrir ensuite **http://localhost:5000**.
 | Paramètre | Description |
 |---|---|
 | Mots-clés | Termes de recherche libres |
-| Sites | Indeed, LinkedIn, Google Jobs, Glassdoor, LBA |
+| Sites | Indeed, LinkedIn, Google Jobs, Glassdoor |
 | Type de contrat | Tous / Alternance / Stage / CDI / CDD / Freelance |
 | Localisation | Ville cible (ex: `Paris, France`) |
 | Résultats / mot-clé | Nombre max d'offres par recherche |
 | Ancienneté max | Offres publiées dans les N derniers jours |
-
-## La Bonne Alternance (optionnel)
-
-Pour les offres d'alternance françaises non indexées par les job boards classiques, l'API LBA est gratuite mais nécessite une clé :
-
-1. Inscription sur [api.apprentissage.beta.gouv.fr](https://api.apprentissage.beta.gouv.fr/compte/profil)
-2. Renseigner la clé dans `CONFIG["lba_api_key"]` dans `jobbot.py`
 
 ## Stack
 
