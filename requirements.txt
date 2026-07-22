@@ -1,8 +1,6 @@
-python-jobspy
+python-jobspy>=1.1.80
 pandas>=2.1.0,<3.0.0
-numpy>=2.0
-markdownify>=1.0
-regex
+markdownify
 tls-client
 requests
 flask
