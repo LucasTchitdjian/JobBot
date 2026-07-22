@@ -230,234 +230,246 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JobBot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f1ec;--surface:#fff;--border:#e3e2dc;--text:#181816;--muted:#6b6b67;
-  --blue:#1d4ed8;--blue-lt:#dbeafe;--violet:#6d28d9;--violet-lt:#ede9fe;
-  --green:#15803d;--green-lt:#dcfce7;--gray-lt:#f3f4f6;--r:10px;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-.hd{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;
-  display:flex;align-items:center;justify-content:space-between;height:54px;
-  position:sticky;top:0;z-index:100;}
-.logo{font-size:14px;font-weight:700;}
-.hd-actions{display:flex;align-items:center;gap:8px;}
-.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);
-  color:var(--text);font-size:13px;font-weight:500;cursor:pointer;
-  display:inline-flex;align-items:center;gap:6px;transition:.15s;}
-.btn:hover{background:var(--bg);}.btn:disabled{opacity:.6;cursor:not-allowed;}
-.btn-p{background:var(--text);color:#fff;border-color:transparent;}
-.btn-p:hover:not(:disabled){background:#333;}
-.btn-sm{padding:4px 10px;font-size:12px;}
-.spin{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
-  border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;}
-@keyframes rot{to{transform:rotate(360deg)}}
-.main{max-width:1150px;margin:0 auto;padding:1.25rem 1.5rem;}
-/* Config panel */
-.cfg{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
-  padding:1.25rem;margin-bottom:1.25rem;}
-.cfg-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;
-  color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
-.cfg-grid{display:grid;grid-template-columns:1fr 1fr auto 180px 150px;gap:1rem;align-items:start;}
-.cfg-label{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;display:block;}
-.cfg-input{width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border);
-  font-size:13px;background:var(--surface);font-family:inherit;}
-.cfg-input:focus{outline:none;border-color:#999;}
-.autocomplete-wrap{position:relative;}
-.autocomplete-list{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
-  background:var(--surface);border:1px solid var(--border);border-radius:8px;
-  box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:200;max-height:220px;overflow-y:auto;}
-.autocomplete-list.show{display:block;}
-.ac-item{padding:8px 12px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;}
-.ac-item:hover,.ac-item.active{background:var(--bg);}
-.ac-item .ac-dept{color:var(--muted);font-size:11px;}
-.tags{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border:1px solid var(--border);
-  border-radius:6px;background:var(--surface);min-height:36px;cursor:text;}
-.tags:focus-within{border-color:#999;}
-.tag{display:inline-flex;align-items:center;gap:4px;background:var(--blue-lt);color:var(--blue);
-  border-radius:99px;padding:2px 8px;font-size:12px;font-weight:500;white-space:nowrap;}
-.tag button{background:none;border:none;cursor:pointer;color:inherit;opacity:.6;
-  font-size:13px;line-height:1;padding:0;display:flex;}
-.tag button:hover{opacity:1;}
-.tag-input{border:none;outline:none;font-size:13px;min-width:120px;flex:1;background:transparent;font-family:inherit;}
-.sites-grid{display:flex;flex-wrap:wrap;gap:6px;}
-.site-cb{display:none;}
-.site-label{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;
-  border:1px solid var(--border);font-size:12px;font-weight:500;cursor:pointer;
-  background:var(--surface);transition:.15s;user-select:none;}
-.site-label:hover{background:var(--bg);}
-.site-cb:checked+.site-label{background:var(--blue-lt);border-color:#93c5fd;color:var(--blue);}
-/* Stats */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.25rem;}
-.sc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);
-  padding:.75rem 1rem;text-align:center;cursor:pointer;transition:.15s;}
-.sc:hover{border-color:#aaa;}.sc.active{border-color:var(--text);box-shadow:0 0 0 1px var(--text);}
-.sn{font-size:1.6rem;font-weight:700;}
-.sl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;}
-.c-new .sn{color:var(--blue);}.c-int .sn{color:var(--violet);}
-.c-app .sn{color:var(--green);}.c-rej .sn{color:var(--muted);}
-.banner{border-radius:8px;padding:10px 14px;font-size:13px;font-weight:500;
-  margin-bottom:1rem;display:none;align-items:center;gap:8px;}
-.ok{background:var(--green-lt);border:1px solid #86efac;color:var(--green);}
-.warn{background:#fef3c7;border:1px solid #fcd34d;color:#b45309;}
-.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;}
-.jcount{font-size:13px;color:var(--muted);flex:1;}
-.fi{padding:6px 10px;border-radius:6px;border:1px solid var(--border);
-  font-size:13px;background:var(--surface);font-family:inherit;}
-.fi:focus{outline:none;border-color:#999;}
-.jlist{display:flex;flex-direction:column;gap:10px;}
-.jc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
-  padding:1.25rem;transition:border-color .15s;border-left:3px solid transparent;}
-.jc:hover{border-color:#c0bfba;}
-.jc.s-new{border-left-color:var(--blue);}.jc.s-interested{border-left-color:var(--violet);}
-.jc.s-applied{border-left-color:var(--green);}.jc.s-rejected{opacity:.4;}
-.jt{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:8px;}
-.jtitle{font-size:15px;font-weight:600;margin-bottom:3px;}.jcomp{font-size:13px;color:var(--muted);}
-.badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
-.b{font-size:11px;font-weight:500;padding:3px 8px;border-radius:99px;}
-.b-indeed{background:#fef9c3;color:#a16207;}.b-linkedin{background:#dbeafe;color:#1d4ed8;}
-.b-google{background:#fce7f3;color:#be185d;}.b-glassdoor{background:#d1fae5;color:#065f46;}
-.b-loc{background:var(--gray-lt);color:#374151;}.b-sal{background:#fef3c7;color:#b45309;}
-.b-date{background:var(--gray-lt);color:var(--muted);}.b-kw{background:var(--blue-lt);color:var(--blue);}.b-ct{background:#f0fdf4;color:#15803d;font-weight:600;}
-.b-new{background:var(--blue-lt);color:var(--blue);}.b-int{background:var(--violet-lt);color:var(--violet);}
-.b-app{background:var(--green-lt);color:var(--green);}.b-rej{background:var(--gray-lt);color:var(--muted);}
-.jdesc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.jactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.ab{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);
-  font-size:12px;font-weight:500;cursor:pointer;transition:.15s;}
-.ab:hover{background:var(--bg);}
-.ab.a-int{background:var(--violet-lt);border-color:#a78bfa;color:var(--violet);}
-.ab.a-app{background:var(--green-lt);border-color:#86efac;color:var(--green);}
-.ab.a-rej{background:var(--gray-lt);border-color:#d1d5db;color:var(--muted);}
-.jlink{font-size:13px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;margin-left:auto;text-decoration:none;}
-.jlink:hover{text-decoration:underline;}
-.empty{text-align:center;padding:4rem 1rem;color:var(--muted);}
-.empty-icon{font-size:2.5rem;margin-bottom:1rem;opacity:.3;}
-.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;
-  padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;
-  opacity:0;transform:translateY(8px);transition:.25s;z-index:999;pointer-events:none;}
-.toast.show{opacity:1;transform:translateY(0);}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--new:#2563eb;--new-bg:#eff4ff;--int:#d97706;--int-bg:#fdf2e3;
+  --app:#16a34a;--app-bg:#e9f6ee;--ign:#9ca3af;--ign-bg:#f4f4f5;
+  --line:#ececec;--ctl:#d4d4d8;--t1:#18181b;--t2:#3f3f46;--t3:#52525b;--t4:#71717a;--t5:#a1a1aa}
+body{background:#efece6;font-family:'Public Sans',system-ui,sans-serif;color:var(--t1);
+  padding:40px 20px;display:flex;justify-content:center;min-height:100vh}
+button,input,select{font-family:inherit}
+@keyframes jb-spin{to{transform:rotate(360deg)}}
+.wrap{width:680px;background:#fff;border-radius:10px;overflow:hidden;height:fit-content;
+  box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px -12px rgba(0,0,0,.14)}
+/* ── Header ── */
+.hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:22px;height:22px;border-radius:5px;background:var(--t1);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em}
+.hd-actions{display:flex;align-items:center;gap:8px}
+.btn{font-size:13px;font-weight:500;padding:8px 13px;border:1px solid var(--ctl);background:#fff;
+  color:var(--t2);border-radius:6px;cursor:pointer}
+.btn-p{font-weight:600;padding:8px 15px;border:none;background:var(--t1);color:#fff;
+  display:flex;align-items:center;gap:8px}
+.btn:disabled{opacity:.7;cursor:not-allowed}
+.spin{display:none;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:99px;animation:jb-spin .8s linear infinite}
+/* ── Bannière ── */
+.banner{margin:14px 20px 0;display:none;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:8px;font-size:13px}
+.banner.ok{background:var(--new-bg);border:1px solid #cddcff;color:#1e40af}
+.banner.warn{background:var(--int-bg);border:1px solid #f3ddb5;color:#b45309}
+/* ── Config ── */
+.cfg{margin:14px 20px 0;padding:16px;background:#fafafa;border:1px solid var(--line);
+  border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.full{grid-column:1/-1}
+.lbl{font-size:11px;font-weight:600;line-height:1;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--t4);margin-bottom:7px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:4px 6px 4px 9px;
+  background:#fff;border:1px solid var(--ctl);border-radius:6px}
+.tag button{background:none;border:none;color:var(--t5);font-size:13px;cursor:pointer;padding:0;line-height:1}
+.tag-input{flex:1;min-width:120px;font-size:12.5px;padding:4px 8px;border:1px dashed var(--ctl);
+  border-radius:6px;background:transparent;outline:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.site-cb{display:none}
+.pill{font-size:12.5px;padding:5px 11px;border-radius:99px;background:#fff;color:var(--t4);
+  border:1px solid var(--ctl);cursor:pointer;user-select:none}
+.site-cb:checked+.pill{background:var(--t1);color:#fff;border-color:var(--t1)}
+.ctl{width:100%;font-size:13px;padding:8px 10px;border:1px solid var(--ctl);border-radius:6px;
+  background:#fff;color:var(--t2)}
+.ctl:focus{outline:none;border-color:var(--t5)}
+.selwrap{position:relative}
+.selwrap select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:26px}
+.selwrap::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  color:var(--t5);pointer-events:none;font-size:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ── Autocomplétion ── */
+.acwrap{position:relative}
+.aclist{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;
+  border:1px solid var(--ctl);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.08);
+  z-index:5;max-height:220px;overflow-y:auto}
+.aclist.show{display:block}
+.ac-item{padding:8px 10px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.ac-item:hover,.ac-item.active{background:#fafafa}
+.ac-dept{color:var(--t4);font-size:11.5px}
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:16px 20px}
+.sc{border:1px solid var(--line);border-radius:8px;padding:10px 11px;cursor:pointer;background:#fff}
+.sn{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sl{font-size:11.5px;color:var(--t4);margin-top:2px}
+.sc[data-k=new] .sn{color:var(--new)}
+.sc[data-k=interested] .sn{color:var(--int)}
+.sc[data-k=applied] .sn{color:var(--app)}
+.sc[data-k=rejected] .sn{color:var(--ign)}
+.sc.active{border-color:var(--t1);box-shadow:inset 0 0 0 1px var(--t1);background:#fafafa}
+.sc.active .sl{font-weight:600;color:var(--t1)}
+.sc[data-k=new].active{border-color:var(--new);box-shadow:inset 0 0 0 1px var(--new);background:var(--new-bg)}
+.sc[data-k=new].active .sl{color:var(--new)}
+.sc[data-k=interested].active{border-color:var(--int);box-shadow:inset 0 0 0 1px var(--int);background:var(--int-bg)}
+.sc[data-k=interested].active .sl{color:var(--int)}
+.sc[data-k=applied].active{border-color:var(--app);box-shadow:inset 0 0 0 1px var(--app);background:var(--app-bg)}
+.sc[data-k=applied].active .sl{color:var(--app)}
+.sc[data-k=rejected].active{border-color:var(--ign);box-shadow:inset 0 0 0 1px var(--ign);background:var(--ign-bg)}
+.sc[data-k=rejected].active .sl{color:var(--t3)}
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:10px;padding:0 20px 14px}
+.jcount{font-size:12.5px;color:var(--t4);white-space:nowrap}
+.search{flex:1;display:flex;align-items:center;gap:7px;padding:0 10px;
+  border:1px solid var(--ctl);border-radius:6px;color:var(--t5)}
+.search input{flex:1;border:none;outline:none;font-size:13px;padding:7px 0;background:transparent;color:var(--t2)}
+.search input::placeholder{color:var(--t5)}
+/* ── Liste d'offres ── */
+.jlist{border-top:1px solid var(--line)}
+.job{padding:15px 20px;border-bottom:1px solid var(--line)}
+.job:last-child{border-bottom:none}
+.job.s-rejected{opacity:.6}
+.job.s-rejected .jtitle{text-decoration:line-through;text-decoration-color:var(--ctl)}
+.jt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.jtitle{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.jcomp{font-size:13px;color:var(--t3);margin-top:1px}
+.badge{flex:none;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.badge.new{background:var(--new-bg);color:var(--new)}
+.badge.interested{background:var(--int-bg);color:var(--int)}
+.badge.applied{background:var(--app-bg);color:var(--app)}
+.badge.rejected{background:var(--ign-bg);color:var(--ign)}
+.meta{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0;font-size:12.5px;color:var(--t4)}
+.msite{color:var(--t1);display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:99px;display:inline-block}
+.jdesc{margin:0 0 11px;font-size:13px;line-height:1.5;color:var(--t3);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jact{display:flex;align-items:center;justify-content:space-between}
+.abtns{display:flex;gap:6px}
+.ab{font-size:12.5px;font-weight:500;padding:6px 11px;border:1px solid var(--ctl);background:#fff;
+  border-radius:6px;cursor:pointer;color:var(--t2)}
+.ab.mute{color:var(--t4)}
+.ab.on-int{border-color:var(--int);background:var(--int-bg);color:var(--int)}
+.ab.on-app{border-color:var(--app);background:var(--app-bg);color:var(--app)}
+.ab.on-rej{border-color:var(--ign);background:var(--ign-bg);color:var(--t3)}
+.jlink{font-size:12.5px;font-weight:600;color:var(--new);text-decoration:none}
+.empty{text-align:center;padding:3rem 1rem;color:var(--t4);font-size:13px}
+/* ── Toast ── */
+/* ponytail: fixé au viewport et non au conteneur (handoff) — avec 100+ offres le bas du
+   conteneur est hors écran, un toast ancré là serait invisible */
+.toast{position:fixed;right:16px;bottom:16px;display:flex;align-items:center;gap:9px;
+  background:var(--t1);color:#fff;font-size:12.5px;padding:10px 14px;border-radius:8px;
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);
+  transition:.25s;pointer-events:none;z-index:10}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast .ck{color:var(--app)}
 </style>
 </head>
 <body>
-<div class="hd">
-  <div class="logo">🔍 JobBot</div>
-  <div class="hd-actions">
-    <button class="btn" onclick="toggleCfg()" id="cfg-toggle-btn">⚙️ Configurer</button>
-    <button class="btn btn-p" id="scrape-btn" onclick="runScraper()">
-      <span id="si">▶</span><span class="spin" id="sp"></span>
-      <span id="sl">Lancer la recherche</span>
-    </button>
-  </div>
-</div>
-
-<div class="main">
-  <!-- ── Panneau de configuration ── -->
-  <div class="cfg" id="cfg-panel">
-    <div class="cfg-title">
-      <span>Paramètres de recherche</span>
-    </div>
-    <div class="cfg-grid">
-
-      <!-- Keywords -->
-      <div>
-        <label class="cfg-label">Mots-clés</label>
-        <div class="tags" id="tags-box" onclick="document.getElementById('tag-input').focus()">
-          <input class="tag-input" id="tag-input" placeholder="Ajouter un mot-clé…"
-            onkeydown="handleTagKey(event)" />
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px">Entrée ou virgule pour valider</div>
-      </div>
-
-      <!-- Sites -->
-      <div>
-        <label class="cfg-label">Sites</label>
-        <div class="sites-grid" id="sites-grid">
-          <input type="checkbox" class="site-cb" id="cb-indeed" value="indeed" checked>
-          <label class="site-label" for="cb-indeed">Indeed</label>
-          <input type="checkbox" class="site-cb" id="cb-linkedin" value="linkedin" checked>
-          <label class="site-label" for="cb-linkedin">LinkedIn</label>
-          <input type="checkbox" class="site-cb" id="cb-google" value="google" checked>
-          <label class="site-label" for="cb-google">Google Jobs</label>
-          <input type="checkbox" class="site-cb" id="cb-glassdoor" value="glassdoor">
-          <label class="site-label" for="cb-glassdoor">Glassdoor</label>
-        </div>
-      </div>
-
-      <!-- Type de contrat -->
-      <div>
-        <label class="cfg-label">Type de contrat</label>
-        <select class="cfg-input" id="cfg-contract">
-          <option value="">Tous types</option>
-          <option value="alternance">Alternance</option>
-          <option value="stage">Stage</option>
-          <option value="cdi">CDI</option>
-          <option value="cdd">CDD</option>
-          <option value="freelance">Freelance</option>
-        </select>
-      </div>
-
-      <!-- Localisation -->
-      <div>
-        <label class="cfg-label">Localisation</label>
-        <div class="autocomplete-wrap">
-          <input class="cfg-input" id="cfg-location" type="text" value="Paris, France" autocomplete="off">
-          <div class="autocomplete-list" id="location-suggestions"></div>
-        </div>
-        <label class="cfg-label" style="margin-top:10px">Résultats / mot-clé</label>
-        <input class="cfg-input" id="cfg-results" type="number" value="25" min="5" max="100">
-        <label class="cfg-label" style="margin-top:10px">Rayon de recherche</label>
-        <select class="cfg-input" id="cfg-distance">
-          <option value="10">10 km</option>
-          <option value="25" selected>25 km</option>
-          <option value="50">50 km</option>
-          <option value="80">80 km</option>
-          <option value="150">150 km</option>
-        </select>
-      </div>
-
-      <!-- Ancienneté -->
-      <div>
-        <label class="cfg-label">Ancienneté max</label>
-        <select class="cfg-input" id="cfg-hours">
-          <option value="72">3 jours</option>
-          <option value="168">7 jours</option>
-          <option value="336">2 semaines</option>
-          <option value="720" selected>30 jours</option>
-          <option value="2160">3 mois</option>
-        </select>
-      </div>
-
+<div class="wrap">
+  <div class="hd">
+    <div class="brand"><div class="brand-mark">J</div><span class="brand-name">JobBot</span></div>
+    <div class="hd-actions">
+      <button class="btn" onclick="toggleCfg()" id="cfg-toggle-btn">Configurer</button>
+      <button class="btn btn-p" id="scrape-btn" onclick="runScraper()">
+        <span class="spin" id="sp"></span><span id="sl">Lancer la recherche</span>
+      </button>
     </div>
   </div>
 
   <div class="banner" id="banner"></div>
 
-  <!-- ── Statistiques ── -->
-  <div class="stats">
-    <div class="sc active" id="st-all" onclick="filterBy('all')"><div class="sn" id="cn-total">—</div><div class="sl">Total</div></div>
-    <div class="sc c-new" id="st-new" onclick="filterBy('new')"><div class="sn" id="cn-new">—</div><div class="sl">Nouvelles</div></div>
-    <div class="sc c-int" id="st-interested" onclick="filterBy('interested')"><div class="sn" id="cn-interested">—</div><div class="sl">Intéressé·e</div></div>
-    <div class="sc c-app" id="st-applied" onclick="filterBy('applied')"><div class="sn" id="cn-applied">—</div><div class="sl">Postulé·e</div></div>
-    <div class="sc c-rej" id="st-rejected" onclick="filterBy('rejected')"><div class="sn" id="cn-rejected">—</div><div class="sl">Ignoré</div></div>
+  <!-- ── Panneau de configuration ── -->
+  <div class="cfg" id="cfg-panel">
+    <div class="full">
+      <div class="lbl">Mots-clés</div>
+      <div class="tags" id="tags-box" onclick="document.getElementById('tag-input').focus()">
+        <input class="tag-input" id="tag-input" placeholder="ajouter un mot-clé…" onkeydown="handleTagKey(event)">
+      </div>
+    </div>
+    <div class="full">
+      <div class="lbl">Sites</div>
+      <div class="pills">
+        <input type="checkbox" class="site-cb" id="cb-indeed" value="indeed" checked>
+        <label class="pill" for="cb-indeed">Indeed</label>
+        <input type="checkbox" class="site-cb" id="cb-linkedin" value="linkedin" checked>
+        <label class="pill" for="cb-linkedin">LinkedIn</label>
+        <input type="checkbox" class="site-cb" id="cb-google" value="google" checked>
+        <label class="pill" for="cb-google">Google Jobs</label>
+        <input type="checkbox" class="site-cb" id="cb-glassdoor" value="glassdoor">
+        <label class="pill" for="cb-glassdoor">Glassdoor</label>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">Type de contrat</div>
+      <div class="selwrap"><select class="ctl" id="cfg-contract">
+        <option value="">Tous types</option>
+        <option value="cdi">CDI</option>
+        <option value="cdd">CDD</option>
+        <option value="alternance">Alternance</option>
+        <option value="stage">Stage</option>
+        <option value="freelance">Freelance</option>
+      </select></div>
+    </div>
+    <div>
+      <div class="lbl">Localisation</div>
+      <div class="acwrap">
+        <input class="ctl" id="cfg-location" type="text" value="Paris, France" autocomplete="off">
+        <div class="aclist" id="location-suggestions"></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">Résultats / mot-clé</div>
+      <input class="ctl" id="cfg-results" type="number" value="25" min="5" max="100">
+    </div>
+    <div class="duo">
+      <div>
+        <div class="lbl">Rayon</div>
+        <div class="selwrap"><select class="ctl" id="cfg-distance">
+          <option value="10">10 km</option>
+          <option value="25" selected>25 km</option>
+          <option value="50">50 km</option>
+          <option value="80">80 km</option>
+          <option value="150">150 km</option>
+        </select></div>
+      </div>
+      <div>
+        <div class="lbl">Ancienneté</div>
+        <div class="selwrap"><select class="ctl" id="cfg-hours">
+          <option value="72">3 j</option>
+          <option value="168">7 j</option>
+          <option value="336">14 j</option>
+          <option value="720" selected>30 j</option>
+          <option value="2160">90 j</option>
+        </select></div>
+      </div>
+    </div>
   </div>
 
-  <!-- ── Barre de filtres ── -->
+  <!-- ── Statistiques (filtres) ── -->
+  <div class="stats">
+    <div class="sc active" data-k="all" id="st-all" onclick="filterBy('all')"><div class="sn" id="cn-total">—</div><div class="sl">Total</div></div>
+    <div class="sc" data-k="new" id="st-new" onclick="filterBy('new')"><div class="sn" id="cn-new">—</div><div class="sl">Nouvelles</div></div>
+    <div class="sc" data-k="interested" id="st-interested" onclick="filterBy('interested')"><div class="sn" id="cn-interested">—</div><div class="sl">Intéressé·e</div></div>
+    <div class="sc" data-k="applied" id="st-applied" onclick="filterBy('applied')"><div class="sn" id="cn-applied">—</div><div class="sl">Postulé·e</div></div>
+    <div class="sc" data-k="rejected" id="st-rejected" onclick="filterBy('rejected')"><div class="sn" id="cn-rejected">—</div><div class="sl">Ignoré</div></div>
+  </div>
+
+  <!-- ── Barre d'outils ── -->
   <div class="toolbar">
     <span class="jcount" id="jcount">Chargement…</span>
-    <input class="fi" style="width:220px" id="search-filter" type="text"
-      placeholder="🔎 Titre, entreprise…" oninput="applyFilters()">
-    <select class="fi" style="cursor:pointer" id="date-filter" onchange="applyFilters()">
-      <option value="0">📅 Toutes dates</option>
+    <div class="search"><span>⌕</span><input id="search-filter" type="text"
+      placeholder="Rechercher un titre, une entreprise…" oninput="applyFilters()"></div>
+    <div class="selwrap"><select class="ctl" style="width:auto" id="date-filter" onchange="applyFilters()">
+      <option value="0">Toutes dates</option>
       <option value="3">3 derniers jours</option>
       <option value="7">7 derniers jours</option>
       <option value="14">2 dernières semaines</option>
       <option value="30">30 derniers jours</option>
       <option value="90">3 derniers mois</option>
-    </select>
+    </select></div>
   </div>
 
-  <div class="jlist" id="jlist"><div class="empty"><div class="empty-icon">📋</div><p>Chargement…</p></div></div>
+  <div class="jlist" id="jlist"><div class="empty">Chargement…</div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -465,8 +477,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 <script>
 // ── État ────────────────────────────────────────────────────────────────────
 const SL={new:'Nouvelle',interested:'Intéressé·e',applied:'Postulé·e',rejected:'Ignoré'};
-const SB={new:'b-new',interested:'b-int',applied:'b-app',rejected:'b-rej'};
-const SC={'Indeed':'b-indeed','LinkedIn':'b-linkedin','Google Jobs':'b-google','Glassdoor':'b-glassdoor'};
+const DOT={'Indeed':'#2557a7','LinkedIn':'#0a66c2','Google Jobs':'#1a73e8','Glassdoor':'#0caa41'};
+const CT={cdi:'CDI',cdd:'CDD',alternance:'Alternance',stage:'Stage',freelance:'Freelance'};
 let filter='all', allJobs=[], cfgOpen=true;
 let keywords=[];
 
@@ -474,31 +486,18 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 
 // ── Initialisation ──────────────────────────────────────────────────────────
 async function init(){
-  // Charger config depuis le serveur
   try{
     const cfg=await(await fetch('/api/config')).json();
-    // Keywords
     keywords=[...cfg.keywords];
     renderTags();
-    // Sites
     document.querySelectorAll('.site-cb').forEach(cb=>{
       cb.checked=cfg.jobspy_sites.includes(cb.value);
     });
-    // Location
     document.getElementById('cfg-location').value=cfg.location||'Paris, France';
     document.getElementById('cfg-results').value=cfg.results_per_keyword||25;
-    const distSel=document.getElementById('cfg-distance');
-    const distStr=String(cfg.distance_km||25);
-    [...distSel.options].forEach(o=>{if(o.value===distStr)o.selected=true;});
-    // Hours
-    const sel=document.getElementById('cfg-hours');
-    const hoursStr=String(cfg.hours_old||720);
-    [...sel.options].forEach(o=>{if(o.value===hoursStr)o.selected=true;});
-    // Contract type
-    if(cfg.contract_type){
-      const cSel=document.getElementById('cfg-contract');
-      [...cSel.options].forEach(o=>{if(o.value===cfg.contract_type)o.selected=true;});
-    }
+    document.getElementById('cfg-distance').value=String(cfg.distance_km||25);
+    document.getElementById('cfg-hours').value=String(cfg.hours_old||720);
+    document.getElementById('cfg-contract').value=cfg.contract_type||'';
   }catch(e){console.warn('Config load error:',e);}
   load();
 }
@@ -511,7 +510,7 @@ function renderTags(){
   keywords.forEach((kw,i)=>{
     const span=document.createElement('span');
     span.className='tag';
-    span.innerHTML=esc(kw)+'<button onclick="removeTag('+i+')" tabindex="-1">×</button>';
+    span.innerHTML=esc(kw)+'<button onclick="removeTag('+i+')" tabindex="-1">✕</button>';
     box.insertBefore(span,input);
   });
 }
@@ -531,8 +530,8 @@ function handleTagKey(e){
 // ── Config panel toggle ──────────────────────────────────────────────────────
 function toggleCfg(){
   cfgOpen=!cfgOpen;
-  document.getElementById('cfg-panel').style.display=cfgOpen?'block':'none';
-  document.getElementById('cfg-toggle-btn').textContent=cfgOpen?'⚙️ Masquer':'⚙️ Configurer';
+  document.getElementById('cfg-panel').style.display=cfgOpen?'grid':'none';
+  document.getElementById('cfg-toggle-btn').textContent=cfgOpen?'Masquer':'Configurer';
 }
 
 // ── Lire la config du dashboard ──────────────────────────────────────────────
@@ -571,6 +570,12 @@ function parseDate(str){
   if(m) return new Date(+m[1],+m[2]-1,+m[3]);
   return null;
 }
+function rel(str){
+  const d=parseDate(str);
+  if(!d) return '';
+  const n=Math.floor((Date.now()-d.getTime())/864e5);
+  return n<=0?"aujourd'hui":'il y a '+n+' j';
+}
 function applyFilters(){
   const text=document.getElementById('search-filter').value.toLowerCase();
   const days=parseInt(document.getElementById('date-filter').value)||0;
@@ -591,33 +596,34 @@ function render(jobs){
   document.getElementById('jcount').textContent=jobs.length+' offre'+(jobs.length>1?'s':'');
   const list=document.getElementById('jlist');
   if(!jobs.length){
-    list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>Aucune offre ici.</p></div>';
+    list.innerHTML='<div class="empty">Aucune offre ici.</div>';
     return;
   }
   list.innerHTML=jobs.map(j=>{
     const hasUrl=j.url&&j.url.startsWith('http');
-    return`<div class="jc s-${j.status}">
+    const meta=[`<span class="msite"><span class="dot" style="background:${DOT[j.site]||'#9ca3af'}"></span>${esc(j.site||'')}</span>`];
+    if(j.location) meta.push(`<span>${esc(j.location)}</span>`);
+    if(j.contract_type) meta.push(`<span>${esc(CT[j.contract_type]||j.contract_type)}</span>`);
+    if(j.salary) meta.push(`<span>${esc(j.salary)}</span>`);
+    if(j.keyword) meta.push(`<span>${esc(j.keyword)}</span>`);
+    const when=rel(j.posted)||rel(j.scan_date);
+    if(when) meta.push(`<span>${when}</span>`);
+    const rej=j.status==='rejected';
+    return`<div class="job s-${j.status}">
   <div class="jt">
     <div><div class="jtitle">${esc(j.title)}</div><div class="jcomp">${esc(j.company||'—')}</div></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
-      <span class="b ${SC[j.site]||'b-date'}">${esc(j.site||'')}</span>
-      <span class="b ${SB[j.status]}">${SL[j.status]}</span>
+    <span class="badge ${j.status}">${SL[j.status]}</span>
+  </div>
+  <div class="meta">${meta.join('')}</div>
+  ${j.description?`<p class="jdesc">${esc(j.description)}</p>`:''}
+  <div class="jact">
+    <div class="abtns">
+      <button class="ab ${j.status==='interested'?'on-int':''}" onclick="setStatus(${j.id},'interested')">⭐ Intéressé·e</button>
+      <button class="ab ${j.status==='applied'?'on-app':''}" onclick="setStatus(${j.id},'applied')">✅ Postulé·e</button>
+      ${rej?`<button class="ab on-rej" onclick="setStatus(${j.id},'new')">↩ Rétablir</button>`
+           :`<button class="ab mute" onclick="setStatus(${j.id},'rejected')">✗ Ignorer</button>`}
     </div>
-  </div>
-  <div class="badges">
-    ${j.contract_type?`<span class="b b-ct">${esc(j.contract_type)}</span>`:''}
-    ${j.location?`<span class="b b-loc">📍 ${esc(j.location)}</span>`:''}
-    ${j.salary?`<span class="b b-sal">💶 ${esc(j.salary)}</span>`:''}
-    ${j.keyword?`<span class="b b-kw">${esc(j.keyword)}</span>`:''}
-    ${j.posted?`<span class="b b-date">${esc(j.posted)}</span>`:''}
-    <span class="b b-date">${esc(j.scan_date)}</span>
-  </div>
-  ${j.description?`<div class="jdesc">${esc(j.description)}</div>`:''}
-  <div class="jactions">
-    <button class="ab ${j.status==='interested'?'a-int':''}" onclick="setStatus(${j.id},'interested')">⭐ Intéressé·e</button>
-    <button class="ab ${j.status==='applied'?'a-app':''}" onclick="setStatus(${j.id},'applied')">✅ Postulé·e</button>
-    <button class="ab ${j.status==='rejected'?'a-rej':''}" onclick="setStatus(${j.id},'rejected')">✗ Ignorer</button>
-    ${hasUrl?`<a href="${esc(j.url)}" target="_blank" class="jlink">Voir l'offre ↗</a>`:''}
+    ${hasUrl?`<a href="${esc(j.url)}" target="_blank" class="jlink">Voir l'offre →</a>`:''}
   </div>
 </div>`;}).join('');
 }
@@ -625,18 +631,18 @@ function render(jobs){
 async function setStatus(id,status){
   await fetch('/api/jobs/'+id+'/status',{method:'POST',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
-  toast({interested:'⭐ Intéressé·e',applied:'✅ Postulé·e',rejected:'✗ Ignoré'}[status]);
+  toast({new:'Offre rétablie',interested:'Marqué « Intéressé·e »',
+    applied:'Marqué « Postulé·e »',rejected:'Marqué « Ignoré »'}[status]);
   load();
 }
-function filterBy(s){filter=s;load();}
+function filterBy(s){filter=(filter===s)?'all':s;load();}
 
 async function runScraper(){
-  if(keywords.length===0){toast('❌ Ajoute au moins un mot-clé');return;}
+  if(keywords.length===0){toast('Ajoute au moins un mot-clé');return;}
   const sites=[...document.querySelectorAll('.site-cb:checked')].map(cb=>cb.value);
-  if(sites.length===0){toast('❌ Sélectionne au moins un site');return;}
+  if(sites.length===0){toast('Sélectionne au moins un site');return;}
   const btn=document.getElementById('scrape-btn');
   btn.disabled=true;
-  document.getElementById('si').style.display='none';
   document.getElementById('sp').style.display='inline-block';
   document.getElementById('sl').textContent='Recherche en cours…';
   try{
@@ -646,30 +652,32 @@ async function runScraper(){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify(params)
     })).json();
-    showBanner(d.new_count>0?'ok':'warn',
-      d.new_count>0?`✅ ${d.new_count} nouvelle(s) offre(s) trouvée(s)`:'ℹ️ Aucune nouvelle offre');
+    const n=d.new_count;
+    showBanner('ok', n>0
+      ?`<span>✦</span><span><strong>${n} nouvelle${n>1?'s':''} offre${n>1?'s':''}</strong> ajoutée${n>1?'s':''} depuis la dernière recherche · à l'instant</span>`
+      :`<span>✦</span><span>Aucune nouvelle offre depuis la dernière recherche</span>`);
     load();
-  }catch(e){showBanner('warn','❌ '+e.message);}
+  }catch(e){showBanner('warn','<span>⚠</span><span>'+esc(e.message)+'</span>');}
   finally{
     btn.disabled=false;
-    document.getElementById('si').style.display='inline';
     document.getElementById('sp').style.display='none';
     document.getElementById('sl').textContent='Lancer la recherche';
   }
 }
 
-function showBanner(type,msg){
+function showBanner(type,html){
   const b=document.getElementById('banner');
-  b.className='banner '+type;b.textContent=msg;b.style.display='flex';
-  setTimeout(()=>b.style.display='none',6000);
+  b.className='banner '+type;b.innerHTML=html;b.style.display='flex';
+  setTimeout(()=>b.style.display='none',8000);
 }
 function toast(msg){
   const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
+  t.innerHTML='<span class="ck">✓</span>'+esc(msg);
+  t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-// Autocomplete villes (API geo.api.gouv.fr, gratuite, sans clé)
+// ── Autocomplete villes (API geo.api.gouv.fr, gratuite, sans clé) ────────────
 let acTimer=null, acIndex=-1, acItems=[];
 const locInput=document.getElementById('cfg-location');
 const acList=document.getElementById('location-suggestions');
@@ -691,7 +699,7 @@ locInput.addEventListener('keydown',(e)=>{
 });
 
 document.addEventListener('click',(e)=>{
-  if(!e.target.closest('.autocomplete-wrap')) hideAc();
+  if(!e.target.closest('.acwrap')) hideAc();
 });
 
 function highlightAc(items){
