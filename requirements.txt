@@ -1,0 +1,5 @@
+python-jobspy
+pandas
+requests
+flask
+beautifulsoup4
