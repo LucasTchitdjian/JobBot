@@ -13,12 +13,24 @@ Scrape plusieurs job boards en parallèle, déduplique les offres, et te laisse 
 - **Déduplication automatique** — Une offre déjà vue ne remonte jamais deux fois (stockage SQLite par URL)
 - **Suivi des candidatures** — Chaque offre est marquable : Intéressé·e / Postulé·e / Ignoré
 - **Filtres en temps réel** — Par texte (titre, entreprise) et par date de publication
+- **Autocomplétion des villes** — Suggestions en temps réel (API geo.api.gouv.fr) pour la localisation
 
 ## Installation
 
 ```bash
 pip install -r requirements.txt
 ```
+
+### Python 3.14
+
+JobSpy épingle `numpy==1.26.3`, une version sans wheel précompilé pour Python 3.14 (échec de compilation sous Windows). Si `pip install -r requirements.txt` échoue avec une erreur numpy/meson :
+
+```bash
+pip install python-jobspy --no-deps
+pip install -r requirements.txt
+```
+
+`requirements.txt` installe alors des versions compatibles (numpy 2.x, pandas < 3.0) sans repasser par les contraintes strictes de JobSpy.
 
 ## Lancement
 
