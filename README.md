@@ -1,16 +1,18 @@
-# 🔍 AlternanceBot
+# 🔍 JobBot
 
-Bot de veille automatique pour la recherche d'alternance, avec dashboard web interactif.
+Bot de veille pour la **recherche d'emploi et d'alternance**, avec dashboard web interactif.
+
+Scrape plusieurs job boards en parallèle, déduplique les offres, et te laisse suivre tes candidatures depuis une interface simple.
 
 ## Fonctionnalités
 
-- **Scraping multi-sources** — Indeed, LinkedIn, Google Jobs, Glassdoor via [JobSpy](https://github.com/speedyapply/JobSpy), et l'API gouvernementale [La Bonne Alternance](https://labonnealternance.apprentissage.beta.gouv.fr/)
-- **Dashboard web** — Interface locale sur `http://localhost:5000` pour consulter toutes les offres
-- **Configuration depuis le dashboard** — Mots-clés, sites, localisation, ancienneté, tout se règle sans toucher au code
-- **Déduplication automatique** — Les offres déjà vues ne sont pas réinsérées (par URL, via SQLite)
-- **Suivi des candidatures** — Chaque offre peut être marquée : Intéressé·e / Postulé·e / Ignoré
+- **Multi-sources** — Indeed, LinkedIn, Google Jobs, Glassdoor via [JobSpy](https://github.com/speedyapply/JobSpy), et l'API gouvernementale [La Bonne Alternance](https://labonnealternance.apprentissage.beta.gouv.fr/) pour les offres d'alternance françaises
+- **Tous types de contrats** — CDI, CDD, alternance, stage, freelance — filtrable depuis le dashboard
+- **Dashboard web** — Interface locale sur `http://localhost:5000`, aucune dépendance externe
+- **100% configurable depuis l'interface** — Mots-clés, sites, localisation, type de contrat, ancienneté : tout se règle sans toucher au code
+- **Déduplication automatique** — Une offre déjà vue ne remonte jamais deux fois (stockage SQLite par URL)
+- **Suivi des candidatures** — Chaque offre est marquable : Intéressé·e / Postulé·e / Ignoré
 - **Filtres en temps réel** — Par texte (titre, entreprise) et par date de publication
-- **Statistiques** — Compteurs par statut cliquables pour filtrer la vue
 
 ## Installation
 
@@ -22,44 +24,50 @@ pip install -r requirements.txt
 
 ```bash
 # Dashboard (recommandé)
-python alternance_bot.py
+python jobbot.py
 
-# Scraper seul (sans dashboard)
-python alternance_bot.py --scrape
+# Scraper seul sans dashboard
+python jobbot.py --scrape
 ```
 
-Ouvrir ensuite **http://localhost:5000** dans le navigateur.
+Ouvrir ensuite **http://localhost:5000**.
 
-## Configuration
+## Utilisation
 
-Tout se configure directement depuis le dashboard (panneau ⚙️ Configurer) :
+1. Clique sur **⚙️ Configurer** pour ouvrir le panneau de paramètres
+2. Ajoute tes mots-clés (ex: `développeur Python`, `cybersécurité`, `chef de projet`)
+3. Choisis tes sites, ton type de contrat et ta ville
+4. Clique **Lancer la recherche**
+5. Marque chaque offre comme **Intéressé·e**, **Postulé·e** ou **Ignoré**
+
+## Paramètres disponibles
 
 | Paramètre | Description |
 |---|---|
-| Mots-clés | Termes de recherche (ex: `alternance cybersécurité`) |
-| Sites | Indeed, LinkedIn, Google Jobs, Glassdoor, HelloWork, LBA |
+| Mots-clés | Termes de recherche libres |
+| Sites | Indeed, LinkedIn, Google Jobs, Glassdoor, LBA |
+| Type de contrat | Tous / Alternance / Stage / CDI / CDD / Freelance |
 | Localisation | Ville cible (ex: `Paris, France`) |
-| Résultats / mot-clé | Nombre max d'offres récupérées par recherche |
-| Ancienneté max | Filtrer les offres publiées dans les N derniers jours |
-
-Les valeurs par défaut sont définies dans `CONFIG` en haut du fichier `alternance_bot.py`.
+| Résultats / mot-clé | Nombre max d'offres par recherche |
+| Ancienneté max | Offres publiées dans les N derniers jours |
 
 ## La Bonne Alternance (optionnel)
 
-L'API LBA est gratuite mais nécessite une clé :
-1. Inscription sur [api.apprentissage.beta.gouv.fr](https://api.apprentissage.beta.gouv.fr/compte/profil)
-2. Renseigner la clé dans `CONFIG["lba_api_key"]`
+Pour les offres d'alternance françaises non indexées par les job boards classiques, l'API LBA est gratuite mais nécessite une clé :
 
-## Stack technique
+1. Inscription sur [api.apprentissage.beta.gouv.fr](https://api.apprentissage.beta.gouv.fr/compte/profil)
+2. Renseigner la clé dans `CONFIG["lba_api_key"]` dans `jobbot.py`
+
+## Stack
 
 - **Backend** — Python, Flask, SQLite
 - **Scraping** — [JobSpy](https://github.com/speedyapply/JobSpy), pandas
-- **Frontend** — HTML/CSS/JS vanilla (embarqué dans Flask)
+- **Frontend** — HTML/CSS/JS vanilla (embarqué dans Flask, aucune dépendance frontend)
 
 ## Structure
 
 ```
-job_bot.py   # Script principal (scraper + dashboard)
-requirements.txt    # Dépendances Python
-.gitignore          # Exclut la base de données locale
+jobbot.py          # Script principal (scraper + dashboard)
+requirements.txt   # Dépendances Python
+.gitignore         # Exclut la base de données locale
 ```
