@@ -419,6 +419,14 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .cfg-input{width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border);
   font-size:13px;background:var(--surface);font-family:inherit;}
 .cfg-input:focus{outline:none;border-color:#999;}
+.autocomplete-wrap{position:relative;}
+.autocomplete-list{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:200;max-height:220px;overflow-y:auto;}
+.autocomplete-list.show{display:block;}
+.ac-item{padding:8px 12px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;}
+.ac-item:hover,.ac-item.active{background:var(--bg);}
+.ac-item .ac-dept{color:var(--muted);font-size:11px;}
 .tags{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border:1px solid var(--border);
   border-radius:6px;background:var(--surface);min-height:36px;cursor:text;}
 .tags:focus-within{border-color:#999;}
@@ -556,7 +564,10 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
       <!-- Localisation -->
       <div>
         <label class="cfg-label">Localisation</label>
-        <input class="cfg-input" id="cfg-location" type="text" value="Paris, France">
+        <div class="autocomplete-wrap">
+          <input class="cfg-input" id="cfg-location" type="text" value="Paris, France" autocomplete="off">
+          <div class="autocomplete-list" id="location-suggestions"></div>
+        </div>
         <label class="cfg-label" style="margin-top:10px">Résultats / mot-clé</label>
         <input class="cfg-input" id="cfg-results" type="number" value="25" min="5" max="100">
       </div>
@@ -814,6 +825,73 @@ function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg;t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Autocomplete villes (API geo.api.gouv.fr, gratuite, sans clé)
+let acTimer=null, acIndex=-1, acItems=[];
+const locInput=document.getElementById('cfg-location');
+const acList=document.getElementById('location-suggestions');
+
+locInput.addEventListener('input',()=>{
+  const q=locInput.value.trim();
+  clearTimeout(acTimer);
+  if(q.length<2){hideAc();return;}
+  acTimer=setTimeout(()=>fetchCities(q),200);
+});
+
+locInput.addEventListener('keydown',(e)=>{
+  if(!acList.classList.contains('show')) return;
+  const items=[...acList.querySelectorAll('.ac-item')];
+  if(e.key==='ArrowDown'){e.preventDefault();acIndex=Math.min(acIndex+1,items.length-1);highlightAc(items);}
+  else if(e.key==='ArrowUp'){e.preventDefault();acIndex=Math.max(acIndex-1,0);highlightAc(items);}
+  else if(e.key==='Enter'){if(acIndex>=0&&items[acIndex]){e.preventDefault();items[acIndex].click();}}
+  else if(e.key==='Escape'){hideAc();}
+});
+
+document.addEventListener('click',(e)=>{
+  if(!e.target.closest('.autocomplete-wrap')) hideAc();
+});
+
+function highlightAc(items){
+  items.forEach((it,i)=>it.classList.toggle('active',i===acIndex));
+  if(items[acIndex]) items[acIndex].scrollIntoView({block:'nearest'});
+}
+
+async function fetchCities(q){
+  try{
+    const url='https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(q)+
+      '&fields=nom,departement,codesPostaux&boost=population&limit=8';
+    const res=await fetch(url);
+    const data=await res.json();
+    acItems=data;
+    renderAc(data);
+  }catch(e){hideAc();}
+}
+
+function renderAc(cities){
+  acIndex=-1;
+  if(!cities.length){hideAc();return;}
+  acList.innerHTML=cities.map((c,i)=>{
+    const dept=c.departement?c.departement.nom:'';
+    return`<div class="ac-item" data-i="${i}">
+      <span>${esc(c.nom)}</span>
+      <span class="ac-dept">${esc(dept)}</span>
+    </div>`;
+  }).join('');
+  acList.querySelectorAll('.ac-item').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const c=acItems[+el.dataset.i];
+      locInput.value=c.nom+', France';
+      hideAc();
+    });
+  });
+  acList.classList.add('show');
+}
+
+function hideAc(){
+  acList.classList.remove('show');
+  acList.innerHTML='';
+  acIndex=-1;
 }
 
 init();
