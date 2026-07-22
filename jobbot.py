@@ -122,6 +122,10 @@ SITE_LABELS = {
     "zip_recruiter": "ZipRecruiter",
 }
 
+def _s(v) -> str:
+    """NaN/None -> '' (float('nan') est truthy, `or ''` ne suffit pas)."""
+    return "" if v is None or pd.isna(v) else str(v)
+
 def scrape_with_jobspy(keyword: str, cfg: dict) -> list:
     job_type = contract_to_jobspy(cfg.get("contract_type"))
 
@@ -168,17 +172,16 @@ def scrape_with_jobspy(keyword: str, cfg: dict) -> list:
             except Exception:
                 posted = str(row["date_posted"])[:10]
 
-        desc = str(row.get("description") or "")
-        desc = desc[:300] if desc else ""
+        desc = _s(row.get("description"))[:300]
 
-        url = str(row.get("job_url") or row.get("job_url_direct") or "")
+        url = _s(row.get("job_url")) or _s(row.get("job_url_direct"))
 
-        site_raw = str(row.get("site") or "")
+        site_raw = _s(row.get("site"))
         site_label = SITE_LABELS.get(site_raw, site_raw.title())
 
-        title   = str(row.get("title") or "")
-        company = str(row.get("company") or "")
-        loc     = str(row.get("location") or cfg["location"])
+        title   = _s(row.get("title"))
+        company = _s(row.get("company"))
+        loc     = _s(row.get("location")) or cfg["location"]
 
         if not title or not url:
             continue
