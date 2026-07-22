@@ -324,10 +324,13 @@ button,input,select{font-family:inherit}
 .search input{flex:1;border:none;outline:none;font-size:13px;padding:7px 0;background:transparent;color:var(--t2)}
 .search input::placeholder{color:var(--t5)}
 /* ── Liste d'offres ── */
-.jlist{border-top:1px solid var(--line)}
-.job{padding:22px var(--gx);border-bottom:1px solid var(--line)}
-.job:last-child{border-bottom:none}
-.job.s-rejected{opacity:.6}
+.jlist{background:#f7f7f5;padding:6px var(--gx) 24px;display:flex;flex-direction:column;gap:16px}
+.job{background:#fff;border-radius:16px;padding:20px 22px;
+  box-shadow:0 4px 16px -6px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06)}
+.job.s-new{border-left:5px solid var(--new)}
+.job.s-interested{border-left:5px solid var(--int)}
+.job.s-applied{border-left:5px solid var(--app)}
+.job.s-rejected{border-left:5px solid var(--ign);opacity:.6}
 .job.s-rejected .jtitle{text-decoration:line-through;text-decoration-color:var(--ctl)}
 .jt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .jtitle{font-weight:600;font-size:15px;letter-spacing:-.01em}
@@ -337,10 +340,10 @@ button,input,select{font-family:inherit}
 .badge.interested{background:var(--int-bg);color:var(--int)}
 .badge.applied{background:var(--app-bg);color:var(--app)}
 .badge.rejected{background:var(--ign-bg);color:var(--ign)}
-.meta{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;font-size:12.5px;color:var(--t4)}
+.meta{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0;font-size:12.5px;color:var(--t4)}
 .msite{color:var(--t1);display:flex;align-items:center;gap:6px}
 .dot{width:6px;height:6px;border-radius:99px;display:inline-block}
-.jdesc{margin:0 0 13px;font-size:13px;line-height:1.5;color:var(--t3);
+.jdesc{margin:0 0 11px;font-size:13px;line-height:1.5;color:var(--t3);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .jact{display:flex;align-items:center;justify-content:space-between}
 .abtns{display:flex;gap:6px}
