@@ -59,7 +59,7 @@ L'API LBA est gratuite mais nécessite une clé :
 ## Structure
 
 ```
-alternance_bot.py   # Script principal (scraper + dashboard)
+job_bot.py   # Script principal (scraper + dashboard)
 requirements.txt    # Dépendances Python
 .gitignore          # Exclut la base de données locale
 ```
