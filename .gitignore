@@ -13,3 +13,7 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Fichiers de design locaux (non versionnés)
+Dashboard JobBot tri-directionnel/
+Dashboard JobBot tri-directionnel.zip
