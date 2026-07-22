@@ -238,12 +238,10 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 :root{--new:#2563eb;--new-bg:#eff4ff;--int:#d97706;--int-bg:#fdf2e3;
   --app:#16a34a;--app-bg:#e9f6ee;--ign:#9ca3af;--ign-bg:#f4f4f5;
   --line:#ececec;--ctl:#d4d4d8;--t1:#18181b;--t2:#3f3f46;--t3:#52525b;--t4:#71717a;--t5:#a1a1aa}
-body{background:#efece6;font-family:'Public Sans',system-ui,sans-serif;color:var(--t1);
-  padding:40px 20px;display:flex;justify-content:center;min-height:100vh}
+body{background:#fff;font-family:'Public Sans',system-ui,sans-serif;color:var(--t1)}
 button,input,select{font-family:inherit}
 @keyframes jb-spin{to{transform:rotate(360deg)}}
-.wrap{width:100%;max-width:1150px;background:#fff;border-radius:10px;overflow:hidden;height:fit-content;
-  box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px -12px rgba(0,0,0,.14)}
+.wrap{width:100%;min-height:100vh;background:#fff}
 /* ── Header ── */
 .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
   padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
