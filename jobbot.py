@@ -30,6 +30,8 @@ CONFIG = {
 
     "results_per_keyword": 25,
 
+    "distance_km": 25,
+
     "hours_old": 720,
 
     # Inscription : https://api.apprentissage.beta.gouv.fr/compte/profil
@@ -178,10 +180,12 @@ def scrape_with_jobspy(keyword: str) -> list:
             search_term = f"{CONFIG['contract_type']} {keyword}"
 
     try:
+        distance_miles = round(CONFIG.get("distance_km", 25) / 1.60934)
         kwargs = dict(
             site_name=CONFIG["jobspy_sites"],
             search_term=search_term,
             location=CONFIG["location"],
+            distance=distance_miles,
             results_wanted=CONFIG["results_per_keyword"],
             hours_old=CONFIG["hours_old"],
             country_indeed="France",
@@ -345,11 +349,12 @@ def run_scraper(params: dict = None) -> int:
     print(f"  Keywords : {', '.join(cfg['keywords'])}")
     print(f"  Location : {cfg['location']}\n")
 
-    _prev = {k: CONFIG[k] for k in ("jobspy_sites","location","results_per_keyword","hours_old","contract_type") if k in CONFIG}
+    _prev = {k: CONFIG[k] for k in ("jobspy_sites","location","results_per_keyword","distance_km","hours_old","contract_type") if k in CONFIG}
     CONFIG.update({
         "jobspy_sites":         cfg["jobspy_sites"],
         "location":             cfg["location"],
         "results_per_keyword":  cfg.get("results_per_keyword", CONFIG["results_per_keyword"]),
+        "distance_km":          cfg.get("distance_km", CONFIG.get("distance_km", 25)),
         "hours_old":            cfg.get("hours_old", CONFIG["hours_old"]),
         "contract_type":        cfg.get("contract_type", CONFIG.get("contract_type")),
     })
@@ -570,6 +575,14 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
         </div>
         <label class="cfg-label" style="margin-top:10px">Résultats / mot-clé</label>
         <input class="cfg-input" id="cfg-results" type="number" value="25" min="5" max="100">
+        <label class="cfg-label" style="margin-top:10px">Rayon de recherche</label>
+        <select class="cfg-input" id="cfg-distance">
+          <option value="10">10 km</option>
+          <option value="25" selected>25 km</option>
+          <option value="50">50 km</option>
+          <option value="80">80 km</option>
+          <option value="150">150 km</option>
+        </select>
       </div>
 
       <!-- Ancienneté -->
@@ -649,6 +662,9 @@ async function init(){
     // Location
     document.getElementById('cfg-location').value=cfg.location||'Paris, France';
     document.getElementById('cfg-results').value=cfg.results_per_keyword||25;
+    const distSel=document.getElementById('cfg-distance');
+    const distStr=String(cfg.distance_km||25);
+    [...distSel.options].forEach(o=>{if(o.value===distStr)o.selected=true;});
     // Hours
     const sel=document.getElementById('cfg-hours');
     const hoursStr=String(cfg.hours_old||720);
@@ -699,9 +715,10 @@ function getSearchParams(){
   const sites=[...document.querySelectorAll('.site-cb:checked')].map(cb=>cb.value);
   return{
     keywords:            keywords,
-    jobspy_sites:        sites.filter(s=>s!=='lba'),
+    jobspy_sites:        sites.filter(s=>!['lba','hellowork'].includes(s)),
     location:            document.getElementById('cfg-location').value||'Paris, France',
     results_per_keyword: parseInt(document.getElementById('cfg-results').value)||25,
+    distance_km:         parseInt(document.getElementById('cfg-distance').value)||25,
     hours_old:           parseInt(document.getElementById('cfg-hours').value)||720,
     contract_type:       document.getElementById('cfg-contract').value||null,
   };
@@ -941,6 +958,7 @@ def api_config():
         "jobspy_sites":        CONFIG["jobspy_sites"],
         "location":            CONFIG["location"],
         "results_per_keyword": CONFIG["results_per_keyword"],
+        "distance_km":         CONFIG.get("distance_km", 25),
         "hours_old":           CONFIG["hours_old"],
         "contract_type":       CONFIG.get("contract_type") or "",
         "lba_available":       bool(CONFIG["lba_api_key"]),
