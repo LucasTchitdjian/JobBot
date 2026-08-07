@@ -8,7 +8,9 @@ Dashboard:    http://localhost:5000
 
 import argparse
 import sqlite3
+import threading
 import time
+import webbrowser
 from collections import Counter
 from datetime import datetime
 
@@ -810,6 +812,8 @@ if __name__ == "__main__":
     if args.scrape:
         run_scraper()
     else:
-        print(f"\n🚀  JobBot Dashboard → http://localhost:{args.port}")
+        url = f"http://localhost:{args.port}"
+        print(f"\n🚀  JobBot Dashboard → {url}")
         print(f"    Ctrl+C pour stopper\n")
+        threading.Timer(1.0, webbrowser.open, [url]).start()
         app.run(host="127.0.0.1", port=args.port, debug=False)
